@@ -317,6 +317,25 @@ def blue_top1(probabilities: Sequence[float]) -> int:
     return min(range(1, 17), key=lambda ball: (-probabilities[ball - 1], ball))
 
 
+def generate_next_issue_d8_candidate(
+    red_probabilities: Sequence[float], blue_probabilities: Sequence[float]
+) -> dict[str, object]:
+    """生成显式启用的下一期D8候选，并保留风险免责声明。"""
+
+    if len(red_probabilities) != 33 or len(blue_probabilities) != 16:
+        raise ValueError("双色球概率向量维度非法")
+    ranked_red = sorted(
+        range(1, 34), key=lambda ball: (-red_probabilities[ball - 1], ball)
+    )
+    return {
+        "outputMode": "next_issue_candidate",
+        "red": [f"{ball:02d}" for ball in sorted(ranked_red[:8])],
+        "blue": f"{blue_top1(blue_probabilities):02d}",
+        "predictionClaim": True,
+        "disclaimer": "历史模型候选，不保证中奖或收益。",
+    }
+
+
 def _red_ticket_score(
     red: Sequence[int],
     logits: Sequence[float],
@@ -680,6 +699,7 @@ __all__ = [
     "PREREGISTRATION_PROTOCOL",
     "TOP_K",
     "evaluate_ssq_ensemble",
+    "generate_next_issue_d8_candidate",
     "generate_research_tickets",
     "protocol_sha256",
     "validate_research_candidates",

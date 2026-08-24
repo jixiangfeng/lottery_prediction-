@@ -9,7 +9,7 @@ SSQ_ENSEMBLE_OUTPUT ?= $(OUTPUT_DIR)/research/ssq_ensemble_v1.json
 SSQ_D8_STATE ?= state/ssq_8red1blue_v1
 SSQ_D8_KEY ?=
 
-.PHONY: setup fmt lint test build run ci clean help ssq-fetch ssq-reconcile ssq-evaluate ssq-d8-history ssq-d8-official-backtest ssq-d8-register ssq-d8-snapshot ssq-d8-update ssq-d8-status
+.PHONY: setup fmt lint test build run ci clean help ssq-fetch ssq-reconcile ssq-evaluate ssq-d8-history ssq-d8-official-backtest ssq-top14-union-coverage-audit-v2 ssq-d8-register ssq-d8-snapshot ssq-d8-update ssq-d8-status dlt-top8-top3-audit-v1 dlt-39-ticket-coverage-audit-v2
 setup:
 	$(RUN) -c "from pathlib import Path; [Path(p).mkdir(parents=True, exist_ok=True) for p in ['data/ssq/raw','reports','logs']]"
 fmt:
@@ -41,6 +41,10 @@ ssq-d8-official-backtest:
 ssq-d8-register ssq-d8-snapshot ssq-d8-update ssq-d8-status:
 	@test -n "$(SSQ_D8_KEY)" || (echo "必须设置SSQ_D8_KEY" >&2; exit 2)
 	$(RUN) scripts/ssq_8red1blue_v1_prospective.py $(patsubst ssq-d8-%,%,$@) --csv $(SSQ_CSV) --state-dir $(SSQ_D8_STATE) --hmac-key-file $(SSQ_D8_KEY) $(if $(filter register snapshot,$(patsubst ssq-d8-%,%,$@)),--ensemble-report $(SSQ_ENSEMBLE_OUTPUT),)
+dlt-top8-top3-audit-v1:
+	$(RUN) -m scripts.dlt_top8_top3_audit_v1
+dlt-39-ticket-coverage-audit-v2:
+	$(RUN) -m scripts.dlt_39_ticket_coverage_audit_v2
 clean:
 	$(RUN) -c "from pathlib import Path; [p.unlink() for p in Path('reports').rglob('*.json') if p.is_file()]"
 help:
